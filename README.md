@@ -60,8 +60,8 @@ reset afterwards.
   geofencing, no-fly zones), trackers and loggers (false tracks in a history
   you or others rely on), and anything that sets its time zone or clock from
   GPS. Disconnect, or disable that behaviour, before testing.
-- **Keep it in the cable or the box.** Transmitting on GPS L1 is not allowed,
-  and an amateur licence does not cover it. Even a weak leak can disturb GPS
+- **Keep it in the cable or the box.** Transmitting on GPS L1 is not allowed.
+  Even a weak leak can disturb GPS
   receivers nearby. Use cabled connections or a shielded box, keep levels
   realistic (see [Signal levels](#signal-levels)), and switch the RF output off
   at the end of a session.
