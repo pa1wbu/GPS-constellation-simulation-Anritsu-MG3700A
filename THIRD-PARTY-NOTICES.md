@@ -34,4 +34,6 @@ licence.
 
 Anritsu MG3700A, IQproducer, MakeWvFile and MG37WP06.dll are Anritsu products
 and trademarks. Their software is not part of this repository and must be
-obtained from Anritsu.
+obtained from Anritsu: MakeWvFile.exe and MG37WP06.dll are attached to
+application note MG3700A-E-F-11, downloadable from the Anritsu support website
+(registration required).
