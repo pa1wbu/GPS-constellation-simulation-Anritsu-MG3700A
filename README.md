@@ -18,12 +18,21 @@ ephemeris (BKG, RINEX 3) -> RINEX 2 -> gps-sdr-sim -> scale to RMS 1500
 
 ## What a looped ARB pattern can and cannot do
 
-The pattern plays from ARB memory and loops: up to about 103 s per memory at
-2.6 Msps, or about 206 s using both memories. Within one loop a receiver can
-acquire, track and make a cold-start fix (it needs 18–36 s of clean navigation
-data). At every loop restart the GPS time jumps back and the receiver loses
-lock or briefly jumps position. Good for acquisition, TTFF, sensitivity and
-interference tests; not for long timing runs.
+**What it can do.** It plays a realistic GPS L1 C/A sky, generated from a real
+broadcast ephemeris, at a position and time you choose. Within one loop a
+receiver can acquire, track and make a cold-start fix (it needs 18–36 s of
+clean navigation data). That makes it good for:
+
+- acquisition and time-to-first-fix (TTFF) tests
+- sensitivity tests, by stepping the level down
+- interference and blocking tests, with a second source added
+- checking that a receiver works at all, with a recognisable fake position
+
+**What it cannot do.** The pattern plays from ARB memory and loops: up to about
+103 s per memory at 2.6 Msps, or about 206 s using both memories. At every loop
+restart the GPS time jumps back and the receiver loses lock or briefly jumps
+position. So it is not suited to long timing or holdover runs, or to anything
+that needs a continuous, ever-advancing GPS time.
 
 ## What you need
 
