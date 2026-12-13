@@ -1,0 +1,199 @@
+# GPS constellation simulation on the Anritsu MG3700A
+
+Turn an Anritsu MG3700A vector signal generator into a GPS L1 C/A constellation
+simulator. A real broadcast ephemeris goes in, a signed ARB waveform pattern
+comes out, and the generator plays a sky full of satellites at a position and
+time of your choice. One command does everything from ephemeris download to a
+selected pattern at 1575.42 MHz.
+
+Verified on an MG3700A with firmware 2.09, the 512 Msample (2 × 1 GiB) memory
+option and IQproducer 18.00, driven from Windows. Two receivers, a u-blox and a
+GPS-only puck, got fixes at the simulated position within a few metres.
+
+```
+ephemeris (BKG, RINEX 3) -> RINEX 2 -> gps-sdr-sim -> scale to RMS 1500
+  -> Anritsu MakeWvFile (signs the pattern) -> FTP to the MG3700A hard disk
+  -> load into ARB memory -> route that memory, 1575.42 MHz, -110 dBm
+```
+
+## What a looped ARB pattern can and cannot do
+
+The pattern plays from ARB memory and loops: up to about 103 s per memory at
+2.6 Msps, or about 206 s using both memories. Within one loop a receiver can
+acquire, track and make a cold-start fix (it needs 18–36 s of clean navigation
+data). At every loop restart the GPS time jumps back and the receiver loses
+lock or briefly jumps position. Good for acquisition, TTFF, sensitivity and
+interference tests; not for long timing runs.
+
+## What you need
+
+| Item | Notes |
+| --- | --- |
+| Anritsu MG3700A | On the LAN; tested with firmware 2.09 and the ARB memory option |
+| Windows PC | Python 3.8+ with numpy (`pip install numpy`) |
+| `gps-sdr-sim.exe` | Included in `bin/`: an unmodified build of [osqzss/gps-sdr-sim](https://github.com/osqzss/gps-sdr-sim), see `gps-sdr-sim-win64/BUILD.md` |
+| `MakeWvFile.exe` + `MG37WP06.dll` | **Not included** (Anritsu software). They ship as a file attachment on page 49 of Anritsu application note MG3700A-E-F-11 (`MATLAB_ProgrammedSamples2008.zzz`, a zip). Put **both** next to `gps2mg3700.py`. |
+| Optional: IQproducer | Its Convert tool is the fallback if you don't have MakeWvFile |
+| Bench | DC block, attenuators, good coax, or a radiating test antenna; a metal box for the receiver |
+
+The MG3700A only accepts patterns that carry an Anritsu licence signature in
+the `.wvi` header. That's why an Anritsu tool (MakeWvFile or Convert) must
+write every pattern; self-written headers are refused with `NEED_LICENSE`.
+
+## Quick start
+
+```powershell
+pip install numpy truststore
+python gps2mg3700.py -T now --duration 100 --gpssim .\bin\gps-sdr-sim.exe --name GPS100 --load --rf on
+```
+
+This downloads yesterday's broadcast ephemeris from BKG Frankfurt (anonymous,
+converted from RINEX 3 to 2), simulates 100 s at the default position (Neeltje
+Jans, Oosterscheldekering; change with `--pos lat,lon,height`), has MakeWvFile
+sign it, uploads it, loads it into whichever ARB memory has room, verifies the
+selection, routes only that memory to the modulator, and sets 1575.42 MHz at
+−110 dBm with the RF output on.
+
+A 100 s pattern takes about 10 minutes, nearly all of it FTP (about 1.8 MiB/s
+over wired Ethernet).
+
+Without MakeWvFile, use the Convert route:
+
+```powershell
+python gps2mg3700.py -T now --duration 100 --gpssim .\bin\gps-sdr-sim.exe --name GPS100 --csv
+#  IQproducer Convert: input ASCII1, the CSV, 2600000 Hz, normalizing OFF
+python gps2mg3700.py --upload C:\path\to\GPS100.wvi --load --rf on
+```
+
+Check the gps-sdr-sim build with the sample ephemeris (expect 14 satellites and
+a `t.bin` of exactly 50,960,000 bytes):
+
+```powershell
+.\bin\gps-sdr-sim.exe -e examples\brdc3270.26n -l 51.98,5.91,30 -t 2026/11/23,12:00:00 -s 2600000 -b 16 -d 5 -o t.bin
+```
+
+## Signal levels
+
+Real GPS arrives at about −125 dBm per satellite. The MG3700A level is the
+composite of all satellites, about 11 dB above one satellite with 13–14 in view.
+
+| Situation | MG3700A level (composite) | Expected C/N0 |
+| --- | --- | --- |
+| Cabled into a passive-antenna input | −110 to −120 dBm | 40–45 dB-Hz |
+| Cabled into an active-antenna input (15–30 dB LNA expected) | −95 to −100 dBm | 40–45 dB-Hz |
+| Radiated into a receiver with a built-in antenna | calibrate: strongest satellite ≈ 45 dB-Hz | 40–45 dB-Hz |
+| Sensitivity test | step down in 2–3 dB steps | until tracking is lost |
+
+- Use a DC block when cabling: most receivers feed 3–5 V to an active antenna.
+- For a sealed receiver, a passive ceramic GPS patch on a ground plane makes a
+  good test antenna (same RHCP polarisation, broadside pattern). Lay it face
+  down over the receiver, 2–5 cm apart, and put both in a metal box.
+- Never radiate GPS outside your bench. At −110 dBm into a small antenna the
+  signal is far below the real sky a few metres away; keep it that way.
+
+## Pitfalls
+
+- **Both memories on the modulator.** If memories A and B are both routed, their
+  patterns are added: two skies on top of each other. `--load` routes only the
+  memory it loaded into (`PATWMOUT`).
+- **Real sky leaking in.** A receiver that also sees the real sky keeps its real
+  fix, or mixes the two. Shield the receiver and cold-start it.
+- **Time mismatch.** A simulated date that contradicts the receiver's clock gets
+  rejected. Use `-T now`, or cold-start the receiver.
+- **Future dates.** A simulated future date can push a receiver's stored time
+  forward; some then misread the GPS week rollover and end up years off. Keep
+  GPSDOs and timing references away from the simulator.
+- **Slow recovery after a session.** The receiver keeps the simulated position
+  and (with `-T now`, re-dated) ephemerides as if current; a u-blox took about
+  3 minutes to recover on the real sky. Cold-start it after every session
+  (u-center: UBX-CFG-RST).
+- **Loop too short for a fix.** A 10 s pattern shows tracking but no position.
+  Use 90–100 s.
+- **Normalizing on in Convert.** Convert then scales to RMS 1634 and peaks come
+  within about 1 dB of clipping. Keep it off; the script scales to RMS 1500.
+- **Long patterns clear memory.** `--long` (A and B together) deletes every
+  loaded pattern.
+- **MakeWvFile without its DLL.** `MakeWvFile.exe` needs `MG37WP06.dll` beside
+  it; the script checks this.
+- **Wrong `--rate` with `--bin`.** A raw `.bin` has no header; a mismatched rate
+  plays the signal at the wrong speed and nothing locks.
+- **Height.** `--pos` height is above the WGS84 ellipsoid. In the Netherlands
+  receivers show about 45 m less as height above mean sea level.
+- **Certificate errors on download.** `pip install truststore` lets Python verify
+  through the Windows certificate store, or pass `--eph` with a file you fetched
+  in a browser.
+
+## The tools
+
+| File | Purpose |
+| --- | --- |
+| `gps2mg3700.py` | The pipeline: ephemeris, gps-sdr-sim, scaling, MakeWvFile or CSV, FTP, load, RF setup. `--help` lists every option. |
+| `rnx3to2gps.py` | Stand-alone RINEX 3 (mixed) to RINEX 2.11 GPS navigation converter |
+| `mg3700clean.py` | `list` memories and hard disk, `unload` from ARB memory, `delete` patterns (asks for `yes`), `prune` empty package folders |
+| `wvprobe.py` | Diagnostic used to find out which `.wvi` changes the instrument accepts |
+| `bin/gps-sdr-sim.exe` | Windows x64 build of gps-sdr-sim (Takuji Ebinuma, MIT licence) |
+| `examples/brdc3270.26n` | Sample broadcast ephemeris, 23 November 2026 (IGS data via BKG) |
+
+Main `gps2mg3700.py` options:
+
+| Option | Purpose |
+| --- | --- |
+| `--pos lat,lon,h` | Simulated position (default 51.62694,3.70028,50: Neeltje Jans) |
+| `-t` / `-T` | Start time inside the ephemeris day / re-dated start time (`now` allowed) |
+| `--duration s` | Length; default as long as one memory allows |
+| `--eph file` | Ephemeris, RINEX 2 or 3, `.gz` allowed; omitted: local `brdc` file or BKG download |
+| `--bin file` | Start from an existing gps-sdr-sim `.bin` (needs the matching `--rate`) |
+| `--makewv path` | MakeWvFile.exe; default next to the script |
+| `--csv` / `--upload file.wvi` | Convert route: write the CSV / upload a Convert-made pattern |
+| `--load` | Load and select the pattern after upload |
+| `--freq MHz`, `--level dBm`, `--rf on\|off\|keep` | RF setup after loading (defaults 1575.42, −110, keep) |
+| `--host`, `--ftp-user`, `--ftp-pass`, `--port` | Instrument access (defaults 192.168.3.116, MG3700, password, 49153) |
+
+## Instrument interface (firmware 2.09)
+
+Worked out from Anritsu documentation and Wireshark captures of IQproducer.
+
+- **FTP:** VxWorks 5.5.1 server, factory login `MG3700` / `password`. Patterns
+  live in `/hdd0/PACKAGE/<package>/<name>.wvi` + `.wvd`; the folder name must
+  match the `Package` line in the `.wvi`. Folder listings include `''`, `.` and
+  `..`. About 1.8 MiB/s over wired Ethernet.
+- **Remote control:** raw TCP port 49153, commands end in CR LF, replies in LF.
+
+```
+LDPAT? WMA,"pkg","name"     -> ENABLE (or WVI_FILE_ERROR, NEED_LICENSE, EXIST, DATA_SIZE_ERROR)
+*CLS
+LDPAT WMA,"pkg","name"      then *ESR? -> 0
+ESR2?                         poll until bit value 16 = load finished (about 20 MB/s)
+*CLS
+PAT WMA,"pkg","name"        then *ESR? -> 0
+PAT? WMA                      -> "pkg","name"
+PATWMOUT WMA|WMB|WMAB         which memory goes to the modulator
+DMOD ON / FREQ 1575420000HZ / OLVL -110.00DBM / LVL ON|OFF
+DELFILEWM WMA|WMB|LONG,"pkg","name"   unload (DELFILEWM ALL clears both)
+DELFILEHDD "pkg","name"               delete from the hard disk
+WMSPC? WMA, PATNUM? WMA, PATNAME? WMA,n (n from 0), HDDSPC?
+```
+
+- **ARB memory:** 2 × 1 GiB = 2 × 2²⁸ samples of 4 bytes; minimum pattern
+  length 1000 samples.
+- **`.wvd` format:** no header; per sample two big-endian 16-bit words: I in
+  bits 13–0 plus marker 1 in bit 15; Q in bits 13–0 plus the RF gate in bit 14
+  (1 = on). Two's complement, full scale −8192 to +8191.
+- **`.wvi`:** CRLF text; `RMS Value` (true RMS, √(mean((I²+Q²)/2))) sets the
+  output level calibration; the enciphered fields carry the licence signature.
+- **MakeWvFile input:** a parameter file (`[Wave Info]`, `Package`,
+  `Pattern Name`, `Sampling Rate`) and raw data of 6 bytes per sample: I and Q
+  as int16 little-endian, then one byte of event markers and one byte of RF
+  gate (both 1 in Anritsu's example).
+
+## Credits and licences
+
+- **[gps-sdr-sim](https://github.com/osqzss/gps-sdr-sim) by Takuji Ebinuma** does
+  the real work: it generates the GPS L1 C/A I/Q samples. It is redistributed
+  here (source in `gps-sdr-sim-win64/src/`, Windows build in `bin/`) under its
+  own MIT licence (`gps-sdr-sim-win64/src/LICENSE`). See
+  `THIRD-PARTY-NOTICES.md`.
+- Broadcast ephemeris: IGS, via the [BKG GNSS Data Center](https://igs.bkg.bund.de/).
+- Anritsu, MG3700A, IQproducer and MakeWvFile are Anritsu products and
+  trademarks; their software is not included here.
+- Everything else in this repository: BSD 2-Clause licence, see `LICENSE`.

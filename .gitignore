@@ -1,0 +1,15 @@
+# Generated patterns and intermediates (large)
+*.bin
+*.wvd
+*.wvi
+*.csv
+wave_info.dat
+wave_raw.dat
+# Downloaded ephemerides (examples/ is kept)
+BRDC*.rnx.gz
+brdc*.??n
+!examples/brdc*.??n
+# Anritsu software - not redistributable, place it locally
+MakeWvFile.exe
+MG37WP06.dll
+__pycache__/
