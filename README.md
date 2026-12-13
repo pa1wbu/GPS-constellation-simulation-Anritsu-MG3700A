@@ -34,6 +34,41 @@ restart the GPS time jumps back and the receiver loses lock or briefly jumps
 position. So it is not suited to long timing or holdover runs, or to anything
 that needs a continuous, ever-advancing GPS time.
 
+## Caveats: read this before you connect a receiver
+
+A GPS simulator lies to a receiver very convincingly, and receivers remember
+what they were told. Treat every device you connect as one you may have to
+reset afterwards.
+
+- **Only connect receivers you can reset.** You need a way to clear stored
+  time, position, almanac and ephemeris: a cold start or factory reset command
+  (u-blox: UBX-CFG-RST in u-center), or removing the backup battery. Many
+  receivers keep this data in battery-backed RAM or flash, so a power cycle is
+  not enough. If you cannot reset a device (a sealed tracker, a car's
+  navigation unit, a phone you rely on), do not expose it to the simulator.
+- **Never connect a production GPSDO or timing reference.** That includes the
+  GPSDO disciplining your shack's 10 MHz, an NTP or PTP time server, a station
+  clock, or anything a repeater, network or other equipment depends on. It
+  will accept the simulated time, and at every loop restart that time jumps
+  back. It may step its clock, discipline its oscillator to nonsense, or keep a
+  wrong date after it is back on the real sky.
+- **Be careful with dates.** A simulated date in the future (`-T` with a
+  future time) can push a receiver's stored time forward. Some receivers then
+  misread the GPS week rollover and end up years off, which may survive a
+  restart. Prefer `-T now` or a past date.
+- **Mind devices that act on their position.** Drones (home point,
+  geofencing, no-fly zones), trackers and loggers (false tracks in a history
+  you or others rely on), and anything that sets its time zone or clock from
+  GPS. Disconnect, or disable that behaviour, before testing.
+- **Keep it in the cable or the box.** Transmitting on GPS L1 is not allowed,
+  and an amateur licence does not cover it. Even a weak leak can disturb GPS
+  receivers nearby. Use cabled connections or a shielded box, keep levels
+  realistic (see [Signal levels](#signal-levels)), and switch the RF output off
+  at the end of a session.
+- **Reset after every session.** Cold-start or reset every receiver that saw
+  the simulator before it goes back into real use, and check that it shows
+  the right time and position on the real sky.
+
 ## What you need
 
 | Item | Notes |
@@ -110,8 +145,8 @@ composite of all satellites, about 11 dB above one satellite with 13–14 in vie
 - **Time mismatch.** A simulated date that contradicts the receiver's clock gets
   rejected. Use `-T now`, or cold-start the receiver.
 - **Future dates.** A simulated future date can push a receiver's stored time
-  forward; some then misread the GPS week rollover and end up years off. Keep
-  GPSDOs and timing references away from the simulator.
+  forward; some then misread the GPS week rollover and end up years off. See
+  [Caveats](#caveats-read-this-before-you-connect-a-receiver).
 - **Slow recovery after a session.** The receiver keeps the simulated position
   and (with `-T now`, re-dated) ephemerides as if current; a u-blox took about
   3 minutes to recover on the real sky. Cold-start it after every session
