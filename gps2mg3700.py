@@ -10,8 +10,7 @@ Version 1.2.1, 2026-12-13 (1.2.1: public release, analysis-only --unsigned remov
 The MG3700A only accepts patterns signed by Anritsu software. Two ways:
 
   1. One command, with Anritsu's MakeWvFile.exe + MG37WP06.dll (embedded in
-     app note MG3700A-E-F-11, from the Anritsu support website; registration
-     required) next to this script:
+     app note MG3700A-E-F-11, from the Anritsu website) next to this script:
        python gps2mg3700.py --duration 100 --gpssim .\gps-sdr-sim.exe --name GPS100 --load
      ephemeris -> RINEX 2 -> gps-sdr-sim -> scale (RMS 1500) -> MakeWvFile
      -> FTP to /hdd0/PACKAGE/<package>/ -> LDPAT + PAT -> verified with PAT?

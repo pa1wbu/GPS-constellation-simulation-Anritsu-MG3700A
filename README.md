@@ -107,9 +107,9 @@ reset afterwards.
 | Anritsu MG3700A | On the LAN; tested with firmware 2.09 and the ARB memory option |
 | Windows PC | Python 3.10 or newer, with numpy and truststore (`pip install numpy truststore`) |
 | `gps-sdr-sim.exe` | Included in `bin/`: an unmodified build of [osqzss/gps-sdr-sim](https://github.com/osqzss/gps-sdr-sim), see `gps-sdr-sim-win64/BUILD.md` |
-| `MakeWvFile.exe` + `MG37WP06.dll` | **Not included** (Anritsu software). They ship as a file attachment on page 49 of Anritsu application note MG3700A-E-F-11 (MATLAB programmed samples; the attachment `MATLAB_ProgrammedSamples2008.zzz` is a zip). The application note can be downloaded from the Anritsu support website (registration required, see below). Put **both** next to `gps2mg3700.py`. |
-| Optional: IQproducer | Its Convert tool is the fallback if you don't have MakeWvFile. Also downloaded from the Anritsu support website |
-| Anritsu account | Register on the Anritsu support website; you need it to download both the application note (MakeWvFile) and IQproducer |
+| `MakeWvFile.exe` + `MG37WP06.dll` | **Not included** (Anritsu software). They ship as a file attachment on page 49 of Anritsu application note MG3700A-E-F-11 (MATLAB programmed samples; the attachment `MATLAB_ProgrammedSamples2008.zzz` is a zip). The application note can be downloaded from the Anritsu website. Put **both** next to `gps2mg3700.py`. |
+| Optional: IQproducer | Its Convert tool is the fallback if you don't have MakeWvFile. Downloaded from the Anritsu website (login required) |
+| Anritsu account | Recommended: register on the Anritsu website to get access to all the relevant documentation and tools. IQproducer, for one, needs a login |
 | Bench | DC block, attenuators, good coax, or a radiating test antenna; a metal box for the receiver |
 
 The MG3700A only accepts patterns that carry an Anritsu licence signature in
