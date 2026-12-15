@@ -224,6 +224,25 @@ Main `gps2mg3700.py` options:
 | `--freq MHz`, `--level dBm`, `--rf on\|off\|keep` | RF setup after loading (defaults 1575.42, −110, keep) |
 | `--host`, `--ftp-user`, `--ftp-pass`, `--port` | Instrument access (defaults 192.168.3.116, MG3700, password, 49153) |
 
+## Anritsu's own GPS tool
+
+Anritsu once offered free sample software for this, the "GPS positioning
+pattern generation tool", described in the product introduction
+[MG3700A-E-L-12, GPS positioning pattern generation tool](https://dl.cdn-anritsu.com/en-au/test-measurement/files/Product-Introductions/Product-Introduction/MG3700A_EL12200.pdf) (2012).
+It was a Windows 2000/XP command-line program (`gen_gps_signal.exe` with a
+`GpsParam.ini` parameter file) that read a broadcast ephemeris and wrote a
+.wvi/.wvd pattern directly, for 4 to 8 satellites, an altitude of −1000 to
++1000 m, and up to 174 s per memory or 348 s over both, in steps of one 6 s
+subframe. Loading was done by CF card or LAN and the front panel.
+
+The presentation does not contain the tool, and it no longer seems to be
+available: it could not be found on the Anritsu website or on the Anritsu
+support download site (searched December 2026). If you have a copy, a
+comparison with gps-sdr-sim patterns would be interesting.
+
+Its usage notes match what was found here: cold-start the receiver, use one
+pass of the pattern, and restart the waveform together with the cold start.
+
 ## Instrument interface (firmware 2.09)
 
 Worked out from Anritsu documentation and Wireshark captures of IQproducer.
@@ -260,25 +279,6 @@ WMSPC? WMA, PATNUM? WMA, PATNAME? WMA,n (n from 0), HDDSPC?
   `Pattern Name`, `Sampling Rate`) and raw data of 6 bytes per sample: I and Q
   as int16 little-endian, then one byte of event markers and one byte of RF
   gate (both 1 in Anritsu's example).
-
-## Anritsu's own GPS tool
-
-Anritsu once offered free sample software for this, the "GPS positioning
-pattern generation tool", described in the product introduction
-[MG3700A-E-L-12, GPS positioning pattern generation tool](https://dl.cdn-anritsu.com/en-au/test-measurement/files/Product-Introductions/Product-Introduction/MG3700A_EL12200.pdf) (2012).
-It was a Windows 2000/XP command-line program (`gen_gps_signal.exe` with a
-`GpsParam.ini` parameter file) that read a broadcast ephemeris and wrote a
-.wvi/.wvd pattern directly, for 4 to 8 satellites, an altitude of −1000 to
-+1000 m, and up to 174 s per memory or 348 s over both, in steps of one 6 s
-subframe. Loading was done by CF card or LAN and the front panel.
-
-The presentation does not contain the tool, and it no longer seems to be
-available: it could not be found on the Anritsu website or on the Anritsu
-support download site (searched December 2026). If you have a copy, a
-comparison with gps-sdr-sim patterns would be interesting.
-
-Its usage notes match what was found here: cold-start the receiver, use one
-pass of the pattern, and restart the waveform together with the cold start.
 
 ## Credits and licences
 
