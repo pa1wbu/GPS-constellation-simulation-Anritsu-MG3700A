@@ -34,6 +34,33 @@ restart the GPS time jumps back and the receiver loses lock or briefly jumps
 position. So it is not suited to long timing or holdover runs, or to anything
 that needs a continuous, ever-advancing GPS time.
 
+### Longer patterns at a lower sample rate
+
+The playing time depends only on the number of samples, not on the number of
+satellites: each sample is one I/Q pair (4 bytes in ARB memory) holding the sum
+of all satellites. One memory holds 2²⁸ samples, so the time is 2²⁸ divided by
+the sample rate.
+
+The default 2.6 Msps passes ±1.3 MHz of complex baseband, the whole C/A main
+lobe (±1.023 MHz). With I/Q sampling the rate only has to equal the bandwidth,
+not twice it, so a lower rate still works; it just trims the edges of the main
+lobe. For example 1.5 × the chip rate:
+
+```powershell
+python gps2mg3700.py -T now --rate 1534500 --duration 170 --gpssim .\bin\gps-sdr-sim.exe --name GPS170 --load
+```
+
+| Rate | Bandwidth kept | One memory | A+B (`--long`) |
+| --- | --- | --- | --- |
+| 2.6 Msps (default) | ±1.3 MHz, full main lobe | about 103 s | about 206 s |
+| 1.5345 Msps | ±0.77 MHz, main lobe trimmed | about 174 s | about 348 s |
+
+The trimmed spectrum costs an estimated 1 dB or less of C/N0 and a slightly
+rounded correlation peak; for acquisition, tracking and a fix that should be
+harmless. gps-sdr-sim accepts rates from 1 Msps. The 1.5345 Msps setting is not
+yet tested on the instrument. It matches the playing times of Anritsu's own
+GPS tool (see [Anritsu's own GPS tool](#anritsus-own-gps-tool)).
+
 ## Caveats: read this before you connect a receiver
 
 A GPS simulator lies to a receiver very convincingly, and receivers remember
@@ -231,6 +258,25 @@ WMSPC? WMA, PATNUM? WMA, PATNAME? WMA,n (n from 0), HDDSPC?
   as int16 little-endian, then one byte of event markers and one byte of RF
   gate (both 1 in Anritsu's example).
 
+## Anritsu's own GPS tool
+
+Anritsu once offered free sample software for this, the "GPS positioning
+pattern generation tool", described in the product introduction
+[MG3700A-E-L-12, GPS positioning pattern generation tool](https://dl.cdn-anritsu.com/en-au/test-measurement/files/Product-Introductions/Product-Introduction/MG3700A_EL12200.pdf) (2012).
+It was a Windows 2000/XP command-line program (`gen_gps_signal.exe` with a
+`GpsParam.ini` parameter file) that read a broadcast ephemeris and wrote a
+.wvi/.wvd pattern directly, for 4 to 8 satellites, an altitude of −1000 to
++1000 m, and up to 174 s per memory or 348 s over both, in steps of one 6 s
+subframe. Loading was done by CF card or LAN and the front panel.
+
+The presentation does not contain the tool, and it no longer seems to be
+available: it could not be found on the Anritsu website or on the Anritsu
+support download site (searched December 2026). If you have a copy, a
+comparison with gps-sdr-sim patterns would be interesting.
+
+Its usage notes match what was found here: cold-start the receiver, use one
+pass of the pattern, and restart the waveform together with the cold start.
+
 ## Credits and licences
 
 - **[gps-sdr-sim](https://github.com/osqzss/gps-sdr-sim) by Takuji Ebinuma** does
@@ -238,6 +284,8 @@ WMSPC? WMA, PATNUM? WMA, PATNAME? WMA,n (n from 0), HDDSPC?
   here (source in `gps-sdr-sim-win64/src/`, Windows build in `bin/`) under its
   own MIT licence (`gps-sdr-sim-win64/src/LICENSE`). See
   `THIRD-PARTY-NOTICES.md`.
+- Razvan, on the time-nuts mailing list, for pointing out Anritsu's own GPS
+  tool and its presentation.
 - Broadcast ephemeris: IGS, via the [BKG GNSS Data Center](https://igs.bkg.bund.de/).
 - Anritsu, MG3700A, IQproducer and MakeWvFile are Anritsu products and
   trademarks; their software is not included here.
