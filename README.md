@@ -169,7 +169,7 @@ composite of all satellites, about 11 dB above one satellite with 13–14 in vie
 ## Pitfalls
 
 - **Both memory banks on the modulator.** If memory banks A and B are both routed
-  to the I/Q modulator so to the generator output, their
+  to the I/Q modulator, and so to the generator output, their
   patterns are added: two skies on top of each other. `--load` routes only the
   memory it loaded into (`PATWMOUT`).
 - **Real sky leaking in.** A receiver that also sees the real sky keeps its real
