@@ -29,7 +29,10 @@ clean navigation data). That makes it good for:
 - checking that a receiver works at all, with a recognisable fake position
 
 **What it cannot do.** The pattern plays from ARB memory and loops: up to about
-103 s per memory at 2.6 Msps, or about 206 s using both memories. At every loop
+103 s per memory at 2.6 Msps, or about 206 s using both memories. (The
+MG3700A has two ARB memory banks, A and B, each of 2²⁸ samples with the
+memory option. A pattern normally sits in one bank; with `--long` one pattern
+spans both banks, A+B.) At every loop
 restart the GPS time jumps back and the receiver loses lock or briefly jumps
 position. So it is not suited to long timing or holdover runs, or to anything
 that needs a continuous, ever-advancing GPS time.
@@ -38,7 +41,7 @@ that needs a continuous, ever-advancing GPS time.
 
 The playing time depends only on the number of samples, not on the number of
 satellites: each sample is one I/Q pair (4 bytes in ARB memory) holding the sum
-of all satellites. One memory holds 2²⁸ samples, so the time is 2²⁸ divided by
+of all satellites. One memory bank (A or B) holds 2²⁸ samples, so the time is 2²⁸ divided by
 the sample rate.
 
 The default 2.6 Msps passes ±1.3 MHz of complex baseband, the whole C/A main
@@ -50,7 +53,7 @@ lobe. For example 1.5 × the chip rate:
 python gps2mg3700.py -T now --rate 1534500 --duration 170 --gpssim .\bin\gps-sdr-sim.exe --name GPS170 --load
 ```
 
-| Rate | Bandwidth kept | One memory | A+B (`--long`) |
+| Rate | Bandwidth kept | One bank (A or B) | Both banks, A+B (`--long`) |
 | --- | --- | --- | --- |
 | 2.6 Msps (default) | ±1.3 MHz, full main lobe | about 103 s | about 206 s |
 | 1.5345 Msps | ±0.77 MHz, main lobe trimmed | about 174 s | about 348 s |
@@ -165,7 +168,7 @@ composite of all satellites, about 11 dB above one satellite with 13–14 in vie
 
 ## Pitfalls
 
-- **Both memories on the modulator.** If memories A and B are both routed, their
+- **Both memory banks on the modulator.** If memory banks A and B are both routed, their
   patterns are added: two skies on top of each other. `--load` routes only the
   memory it loaded into (`PATWMOUT`).
 - **Real sky leaking in.** A receiver that also sees the real sky keeps its real
@@ -183,7 +186,7 @@ composite of all satellites, about 11 dB above one satellite with 13–14 in vie
   Use 90–100 s.
 - **Normalizing on in Convert.** Convert then scales to RMS 1634 and peaks come
   within about 1 dB of clipping. Keep it off; the script scales to RMS 1500.
-- **Long patterns clear memory.** `--long` (A and B together) deletes every
+- **Long patterns clear memory.** `--long` (one pattern across memory banks A and B) deletes every
   loaded pattern.
 - **MakeWvFile without its DLL.** `MakeWvFile.exe` needs `MG37WP06.dll` beside
   it; the script checks this.
