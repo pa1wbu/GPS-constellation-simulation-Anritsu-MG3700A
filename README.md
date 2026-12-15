@@ -104,7 +104,7 @@ reset afterwards.
 | Item | Notes |
 | --- | --- |
 | Anritsu MG3700A | On the LAN; tested with firmware 2.09 and the ARB memory option |
-| Windows PC | Python 3.8+ with numpy (`pip install numpy`) |
+| Windows PC | Python 3.10 or newer, with numpy and truststore (`pip install numpy truststore`) |
 | `gps-sdr-sim.exe` | Included in `bin/`: an unmodified build of [osqzss/gps-sdr-sim](https://github.com/osqzss/gps-sdr-sim), see `gps-sdr-sim-win64/BUILD.md` |
 | `MakeWvFile.exe` + `MG37WP06.dll` | **Not included** (Anritsu software). They ship as a file attachment on page 49 of Anritsu application note MG3700A-E-F-11 (MATLAB programmed samples; the attachment `MATLAB_ProgrammedSamples2008.zzz` is a zip). The application note can be downloaded from the Anritsu support website (registration required, see below). Put **both** next to `gps2mg3700.py`. |
 | Optional: IQproducer | Its Convert tool is the fallback if you don't have MakeWvFile. Also downloaded from the Anritsu support website |
@@ -128,6 +128,11 @@ Jans, Oosterscheldekering; change with `--pos lat,lon,height`), has MakeWvFile
 sign it, uploads it, loads it into whichever ARB memory has room, verifies the
 selection, routes only that memory to the modulator, and sets 1575.42 MHz at
 −110 dBm with the RF output on.
+
+truststore makes Python verify the BKG download's HTTPS certificate against the
+Windows certificate store, as your browser does, which avoids certificate
+errors on many PCs. If the download still fails, fetch the file in a browser
+and pass it with `--eph`.
 
 A 100 s pattern takes about 10 minutes, nearly all of it FTP (about 1.8 MiB/s
 over wired Ethernet).
@@ -196,9 +201,6 @@ composite of all satellites, about 11 dB above one satellite with 13–14 in vie
   plays the signal at the wrong speed and nothing locks.
 - **Height.** `--pos` height is above the WGS84 ellipsoid. In the Netherlands
   receivers show about 45 m less as height above mean sea level.
-- **Certificate errors on download.** `pip install truststore` lets Python verify
-  through the Windows certificate store, or pass `--eph` with a file you fetched
-  in a browser.
 
 ## The tools
 

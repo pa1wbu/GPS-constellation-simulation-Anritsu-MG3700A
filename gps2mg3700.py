@@ -22,7 +22,7 @@ The MG3700A only accepts patterns signed by Anritsu software. Two ways:
      (ASCII1, normalizing OFF), then  --upload <path>\GPS100.wvi --load
 
 Default position: Neeltje Jans, Oosterscheldekering.
-Needs Python 3.8+ and numpy. See --help for all options.
+Needs Python 3.10+, numpy and (recommended) truststore. See --help for all options.
 
 The .wvi/.wvd format was worked out from IQproducer 18.00 Convert output.
 FTP target /hdd0/PACKAGE/<package>; remote control on TCP 49153. The load/
