@@ -207,8 +207,9 @@ composite of all satellites, about 11 dB above one satellite with 13–14 in vie
   delay in the signal, while the receiver still corrects for one, so it
   removes a delay that isn't there; that error ends up mainly in the height.
   Example on a u-blox: 50 m set gave −13 to −14 m shown (about 19 m low),
-  150 m set gave 96 m (about 9 m low). The horizontal position stays within a
-  few metres.
+  150 m set gave 96 m (about 9 m low). A Stoton GN-801 on the same 150 m
+  pattern showed 97 m, so both receivers see the same offset. The horizontal
+  position stays within a few metres.
 
 ## The tools
 
