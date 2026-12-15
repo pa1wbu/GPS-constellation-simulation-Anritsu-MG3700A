@@ -200,8 +200,15 @@ composite of all satellites, about 11 dB above one satellite with 13–14 in vie
   it; the script checks this.
 - **Wrong `--rate` with `--bin`.** A raw `.bin` has no header; a mismatched rate
   plays the signal at the wrong speed and nothing locks.
-- **Height.** `--pos` height is above the WGS84 ellipsoid. In the Netherlands
-  receivers show about 45 m less as height above mean sea level.
+- **Height.** `--pos` height is above the WGS84 ellipsoid; receivers usually
+  show height above mean sea level, about 45 m less in the Netherlands. Expect
+  the shown height to be a few metres to about 20 m lower still, varying from
+  run to run with the satellite geometry. gps-sdr-sim puts no tropospheric
+  delay in the signal, while the receiver still corrects for one, so it
+  removes a delay that isn't there; that error ends up mainly in the height.
+  Example on a u-blox: 50 m set gave −13 to −14 m shown (about 19 m low),
+  150 m set gave 96 m (about 9 m low). The horizontal position stays within a
+  few metres.
 
 ## The tools
 
