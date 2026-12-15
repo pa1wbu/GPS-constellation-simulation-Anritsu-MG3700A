@@ -168,10 +168,11 @@ composite of all satellites, about 11 dB above one satellite with 13–14 in vie
 
 ## Pitfalls
 
-- **Both memory banks on the modulator.** If memory banks A and B are both routed
-  to the I/Q modulator, and so to the generator output, their
-  patterns are added: two skies on top of each other. `--load` routes only the
-  memory it loaded into (`PATWMOUT`).
+- **Two skies on the modulator.** If memory banks A and B each hold their own
+  pattern and both are routed to the I/Q modulator, and so to the generator
+  output, the two patterns are added: two skies on top of each other. `--load`
+  routes only the bank it loaded into (`PATWMOUT`). This is different from a
+  `--long` pattern, where a single sky spans both banks; that is fine.
 - **Real sky leaking in.** A receiver that also sees the real sky keeps its real
   fix, or mixes the two. Shield the receiver and cold-start it.
 - **Time mismatch.** A simulated date that contradicts the receiver's clock gets
